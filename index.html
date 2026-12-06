@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#2a1206">
+<title>Sunborne — The Crossing</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="A 2D coastal runner through the Sunborne world.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Running along a Caribbean coast at dusk"></canvas>
+
+<div id="hud">
+  <div class="stat"><span class="k">Distance</span><span class="v" id="dist">0 m</span></div>
+  <div class="stat"><span class="k">Cowrie</span><span class="v" id="shells">0</span></div>
+  <div class="spirit" title="Spirit">
+    <div class="pips" id="pips"></div>
+  </div>
+</div>
+
+<div id="flash" aria-hidden="true"></div>
+
+<section id="title" class="panel opening">
+  <h1>The Crossing</h1>
+  <p class="tag">Sunborne</p>
+  <p class="blurb">The tide is coming in and the long way round is gone. Run the coast while the
+  light holds, gather cowrie, and take the glyphs the old stones left in the sand.</p>
+  <button class="btn" id="btnStart">Run</button>
+  <p class="hint">Best: <span id="best">—</span></p>
+  <p class="hint small">Tap to jump · hold for a longer stride</p>
+</section>
+
+<section id="over" class="panel" hidden>
+  <h1 id="overTitle">The tide took you</h1>
+  <p id="overBody"></p>
+  <button class="btn" id="btnAgain">Run again</button>
+</section>
+
+<button id="mute" aria-pressed="true" title="Sound">🔊</button>
+
+<script src="game.js"></script>
+</body>
+</html>
