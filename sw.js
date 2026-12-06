@@ -1,4 +1,4 @@
-const CACHE = 'crossing-v8';
+const CACHE = 'crossing-v11';
 const ASSETS = [
   './', './index.html', './style.css', './game.js', './manifest.json',
   './assets/img/backdrop-portrait.jpg',

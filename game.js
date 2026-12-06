@@ -77,7 +77,7 @@
   /* ---------------- canvas ---------------- */
   const cv = $('stage');
   const ctx = cv.getContext('2d', { alpha: false });
-  let W = 0, H = 0, DPR = 1, groundY = 0, unit = 1;
+  let W = 0, H = 0, DPR = 1, groundY = 0, unit = 1, VW = 0, OX = 0;
 
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -85,6 +85,9 @@
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    // portrait playfield: on wide screens keep a phone-shaped column centred
+    VW = Math.min(W, H * 0.5625);
+    OX = (W - VW) / 2;
     groundY = H * 0.780;
     unit = Math.min(W, H) / 290;      // scale factor for drawn sprites
   }
@@ -165,20 +168,20 @@
     const kind = kinds[Math.floor(Math.random() * kinds.length)];
     const w = kind === 'log' ? rand(54, 84) * unit : rand(30, 46) * unit;
     const h = kind === 'log' ? rand(20, 26) * unit : rand(26, 44) * unit;
-    G.obstacles.push({ x: G.cam + W + 80, w, h, kind, passed: false });
+    G.obstacles.push({ x: G.cam + VW + 80, w, h, kind, passed: false });
     const gapBase = 520 - clamp(G.speed * 0.22, 0, 210);
-    G.nextSpawn = G.cam + W + 80 + gapBase + rand(60, 260);
+    G.nextSpawn = G.cam + VW + 80 + gapBase + rand(60, 260);
   }
 
   function spawnPickup() {
     const glyph = Math.random() < 0.22;
     G.pickups.push({
-      x: G.cam + W + rand(60, 200),
+      x: G.cam + VW + rand(60, 200),
       y: rand(-140, -40) * unit,
       r: (glyph ? 13 : 10) * unit,
       glyph, got: false, spin: rand(0, Math.PI * 2)
     });
-    G.nextPickup = G.cam + W + rand(240, 520);
+    G.nextPickup = G.cam + VW + rand(240, 520);
   }
 
   /* ---------------- update ---------------- */
@@ -186,7 +189,7 @@
     G.time += dt;
     if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 2.4);
 
-    if (G.phase !== 'run') { updatePalms(dt, 0.35); return; }
+    if (G.phase !== 'run') return;
 
     G.targetSpeed = Math.min(880, 300 + G.meters * 0.62);
     G.speed += (G.targetSpeed - G.speed) * Math.min(1, dt * 1.4);
@@ -211,8 +214,8 @@
     }
 
     // spawning
-    if (G.cam + W + 80 > G.nextSpawn) spawnObstacle();
-    if (G.cam + W > G.nextPickup) spawnPickup();
+    if (G.cam + VW + 80 > G.nextSpawn) spawnObstacle();
+    if (G.cam + VW > G.nextPickup) spawnPickup();
 
     // obstacles
     for (const o of G.obstacles) {
@@ -264,7 +267,6 @@
         life: 0.45, t: 0, r: rand(1, 2.4), c: '#e6b884' });
     }
 
-    updatePalms(dt, 1);
     updateHUD();
   }
 
@@ -337,11 +339,11 @@
     if (!bgReady) { ctx.fillStyle = '#e8a44a'; ctx.fillRect(0, 0, W, H); return; }
     // cover the width, set the image horizon on the sand line, and keep the
     // sun + headland in frame on a portrait screen
-    const dh = H * 1.35;
+    const dh = Math.max(H * 1.35, VW / (bg.width / bg.height));
     const dw = dh * (bg.width / bg.height);
     const BEACH_TOP = 0.780;                     // sand starts here in the portrait plate
     const SUN_X = 0.30;                          // sun centre across the plate
-    const dx = W * 0.38 - SUN_X * dw;
+    const dx = VW * 0.38 - SUN_X * dw;
     const dy = groundY - BEACH_TOP * dh;
     ctx.drawImage(bg, dx, dy, dw, dh);
 
@@ -350,7 +352,7 @@
     wash.addColorStop(0.42, 'rgba(28,12,6,0)');
     wash.addColorStop(0.72, 'rgba(40,16,8,.12)');
     wash.addColorStop(1, 'rgba(26,10,6,.86)');
-    ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = wash; ctx.fillRect(0, 0, VW, H);
   }
 
   function drawPalm(p) {
@@ -385,17 +387,17 @@
     g.addColorStop(0.35, '#a8451c');
     g.addColorStop(1, '#5c210f');
     ctx.fillStyle = g;
-    ctx.fillRect(0, groundY, W, H - groundY);
+    ctx.fillRect(0, groundY, VW, H - groundY);
 
     // wet sand line
     ctx.fillStyle = 'rgba(255,214,160,.32)';
-    ctx.fillRect(0, groundY, W, 2.5);
+    ctx.fillRect(0, groundY, VW, 2.5);
 
     // scrolling ground texture
     const off = G.cam % 64;
     ctx.strokeStyle = 'rgba(60,18,8,.42)';
     ctx.lineWidth = 2;
-    for (let i = -1; i < W / 64 + 2; i++) {
+    for (let i = -1; i < VW / 64 + 2; i++) {
       const x = i * 64 - off;
       ctx.beginPath();
       ctx.moveTo(x, groundY + 12);
@@ -403,7 +405,7 @@
       ctx.stroke();
     }
     ctx.fillStyle = 'rgba(43,30,74,.30)';
-    for (let i = -1; i < W / 128 + 2; i++) {
+    for (let i = -1; i < VW / 128 + 2; i++) {
       const x = i * 128 - (G.cam * 0.7) % 128;
       ctx.fillRect(x, groundY + 34, 60, 3);
     }
@@ -614,8 +616,13 @@
 
     const shakeX = G.shake > 0 ? (Math.random() - 0.5) * 8 * G.shake : 0;
     const shakeY = G.shake > 0 ? (Math.random() - 0.5) * 8 * G.shake : 0;
+    ctx.fillStyle = '#120806';
+    ctx.fillRect(0, 0, W, H);
     ctx.save();
-    ctx.translate(shakeX, shakeY);
+    ctx.translate(OX + shakeX, shakeY);
+    ctx.beginPath();
+    ctx.rect(0, -20, VW, H + 40);
+    ctx.clip();
 
     drawBackdrop();
     drawGround();
@@ -642,7 +649,8 @@
 
   resize();
   P.x = 0;
-  Object.defineProperty(P, 'x', { get() { return W * 0.30; }, set() {} });
+  // playfield-local: the draw context is already translated by OX
+  Object.defineProperty(P, 'x', { get() { return VW * 0.30; }, set() {} });
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
